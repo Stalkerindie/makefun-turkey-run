@@ -2,7 +2,7 @@
 // kitchen, Wattle the turkey, the farmer and his net, glowing ovens, spinning carving
 // knives, and the title, HUD, pause and end screens. No image files anywhere.
 
-import { FIELD, FONT, GATE, PALETTE, STAGES, TURKEY } from './config.js';
+import { FIELD, FONT, GATE, OVEN, PALETTE, STAGES, TURKEY } from './config.js';
 
 export const SCREEN_TITLE = 0;
 export const SCREEN_PLAY = 1;
@@ -129,7 +129,7 @@ export function createRenderer(canvas) {
     ctx.lineWidth = 3;
     ctx.setLineDash([8, 7]);
     ctx.beginPath();
-    ctx.arc(0, 0, 58, 0, 6.29);
+    ctx.arc(0, 0, OVEN.heatRadius, 0, 6.29);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = PALETTE.ovenBody;
