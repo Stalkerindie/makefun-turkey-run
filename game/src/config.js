@@ -38,7 +38,9 @@ export const CORN = { radius: 15, points: 25, stamina: 30, spawnEvery: 2.2, maxO
 
 export const KNIFE = { radius: 13, life: 2.4, nearMissDist: 52, nearMissPoints: 15 };
 
-export const OVEN = { radius: 40, heatRadius: 58 };
+// heatRadius reaches past the solid body (40 + turkey 24 = 64 contact), so
+// brushing an oven burns; dashing through the ring is the safe way past.
+export const OVEN = { radius: 40, heatRadius: 72 };
 
 export const HAY = { radius: 34, hideRadius: 52 };
 
