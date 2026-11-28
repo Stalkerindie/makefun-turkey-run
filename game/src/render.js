@@ -2,7 +2,7 @@
 // kitchen, Wattle the turkey, the farmer and his net, glowing ovens, spinning carving
 // knives, and the title, HUD, pause and end screens. No image files anywhere.
 
-import { FIELD, FONT, GATE, OVEN, PALETTE, STAGES, TURKEY } from './config.js';
+import { COMBO, FIELD, FONT, GATE, OVEN, PALETTE, STAGES, TURKEY } from './config.js';
 
 export const SCREEN_TITLE = 0;
 export const SCREEN_PLAY = 1;
@@ -52,13 +52,27 @@ export function createRenderer(canvas) {
       ctx.fillStyle = PALETTE.kitchenFloor;
       ctx.fillRect(0, 0, 1280, 720);
       ctx.fillStyle = PALETTE.kitchenTile;
-      for (let y = 0; y < 12; y += 1) {
-        for (let x = 0; x < 20; x += 1) {
-          if ((x + y) % 2 === 0) ctx.fillRect(x * 64, y * 64, 64, 64);
+      for (let y = 0; y < 15; y += 1) {
+        for (let x = 0; x < 26; x += 1) {
+          if ((x + y) % 2 === 0) ctx.fillRect(x * 50, y * 50, 50, 50);
         }
       }
-      ctx.fillStyle = '#8a6f4d';
-      ctx.fillRect(0, 64, 1280, 26);
+      // A worn rug in the middle of the kitchen floor.
+      ctx.fillStyle = PALETTE.rug;
+      rounded(ctx, 505, 395, 270, 110, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#e8d5bd';
+      ctx.lineWidth = 3;
+      rounded(ctx, 519, 407, 242, 86, 9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(640, 418);
+      ctx.lineTo(690, 450);
+      ctx.lineTo(640, 482);
+      ctx.lineTo(590, 450);
+      ctx.closePath();
+      ctx.stroke();
+      drawKitchenProps(state);
     } else {
       const grad = ctx.createLinearGradient(0, 0, 0, 720);
       if (stage === 0) {
@@ -74,6 +88,17 @@ export function createRenderer(canvas) {
       ctx.fillRect(0, 150, 1280, 570);
       ctx.fillStyle = stage === 0 ? PALETTE.groundDark : '#6b3f31';
       ctx.fillRect(0, 150, 1280, 10);
+      drawBarnAndSilo(stage);
+      // A dirt path worn across the yard, and corn stalks along the edges.
+      ctx.fillStyle = PALETTE.dirtPath;
+      ctx.beginPath();
+      ctx.ellipse(640, 470, 620, 66, 0, 0, 6.29);
+      ctx.fill();
+      ctx.fillStyle = stage === 0 ? PALETTE.ground : '#7a4a3a';
+      ctx.beginPath();
+      ctx.ellipse(640, 470, 620, 44, 0, 0, 6.29);
+      ctx.fill();
+      drawCornStalks(stage);
       const leafColors = [PALETTE.leafA, PALETTE.leafB, PALETTE.leafC];
       for (const leaf of leaves) {
         ctx.save();
@@ -97,6 +122,176 @@ export function createRenderer(canvas) {
         ctx.fillRect(x, 720 - FIELD.wall - 16, 8, 24);
       }
     }
+  }
+
+  // The red barn and its silo on the horizon strip above the fence.
+  function drawBarnAndSilo(stage) {
+    ctx.save();
+    ctx.fillStyle = PALETTE.silo;
+    ctx.fillRect(1052, 96, 44, 54);
+    ctx.beginPath();
+    ctx.arc(1074, 96, 22, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.barnRed;
+    ctx.fillRect(120, 104, 150, 46);
+    ctx.fillStyle = PALETTE.barnRoof;
+    ctx.beginPath();
+    ctx.moveTo(108, 106);
+    ctx.lineTo(195, 76);
+    ctx.lineTo(282, 106);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#f4ead8';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(174, 112, 42, 38);
+    ctx.beginPath();
+    ctx.moveTo(174, 112);
+    ctx.lineTo(216, 150);
+    ctx.moveTo(216, 112);
+    ctx.lineTo(174, 150);
+    ctx.stroke();
+    if (stage === 1) {
+      // Dusk lanterns strung along the fence line.
+      for (let x = 90; x < 1220; x += 130) {
+        ctx.fillStyle = 'rgba(255,209,102,0.25)';
+        ctx.beginPath();
+        ctx.arc(x, 168, 20, 0, 6.29);
+        ctx.fill();
+        ctx.fillStyle = PALETTE.flameHot;
+        ctx.beginPath();
+        ctx.arc(x, 168, 6, 0, 6.29);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Corn stalks standing along the side fences.
+  function drawCornStalks(stage) {
+    ctx.save();
+    ctx.strokeStyle = PALETTE.stalk;
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 7; i += 1) {
+      const y = 220 + i * 68;
+      for (const x of [58, 1222]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + 22);
+        ctx.lineTo(x, y - 20);
+        ctx.stroke();
+        ctx.fillStyle = PALETTE.corn;
+        ctx.beginPath();
+        ctx.ellipse(x + (x < 640 ? 8 : -8), y - 6, 5, 10, 0.4, 0, 6.29);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // The kitchen around the arena: counter with hanging pots, a fridge, and a
+  // set table waiting for a dinner that must never happen.
+  function drawKitchenProps(state) {
+    ctx.save();
+    ctx.fillStyle = PALETTE.counter;
+    ctx.fillRect(0, 64, 1280, 30);
+    ctx.fillStyle = PALETTE.counterTop;
+    ctx.fillRect(0, 64, 1280, 8);
+    for (let x = 120; x < 1200; x += 170) {
+      ctx.strokeStyle = PALETTE.pot;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, 94);
+      ctx.lineTo(x, 108);
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.pot;
+      ctx.beginPath();
+      ctx.arc(x, 120, 13, 0, 6.29);
+      ctx.fill();
+      ctx.fillStyle = '#6f7c88';
+      ctx.fillRect(x - 13, 106, 26, 5);
+    }
+    ctx.fillStyle = PALETTE.fridge;
+    rounded(ctx, 1178, 150, 66, 120, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#9fb0ba';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(1178, 196);
+    ctx.lineTo(1244, 196);
+    ctx.stroke();
+    text(ctx, 'FRIDGE', 1211, 248, 12, '#5d6d77');
+    ctx.fillStyle = '#8a5f2e';
+    rounded(ctx, 52, 560, 190, 96, 10);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.plate;
+    for (const px of [92, 147, 202]) {
+      ctx.beginPath();
+      ctx.arc(px, 600, 17, 0, 6.29);
+      ctx.fill();
+      ctx.strokeStyle = '#cbb894';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, 600, 10, 0, 6.29);
+      ctx.stroke();
+    }
+    text(ctx, 'DINNER TABLE', 147, 640, 12, '#f4ead8');
+    ctx.restore();
+  }
+
+  function drawPumpkin(pumpkin) {
+    ctx.save();
+    ctx.translate(pumpkin.x, pumpkin.y);
+    ctx.fillStyle = PALETTE.shadow;
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 22, 7, 0, 0, 6.29);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.pumpkin;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 21, 16, 0, 0, 6.29);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.pumpkinDark;
+    ctx.lineWidth = 2.5;
+    for (const off of [-11, 0, 11]) {
+      ctx.beginPath();
+      ctx.ellipse(off, 0, 7, 15, 0, 0, 6.29);
+      ctx.stroke();
+    }
+    ctx.fillStyle = PALETTE.stalk;
+    ctx.fillRect(-3, -21, 6, 8);
+    ctx.restore();
+  }
+
+  // In the kitchen the hiding spots are stacked crates, not hay.
+  function drawCrate(hay, turkeyHiddenHere) {
+    ctx.save();
+    ctx.translate(hay.x, hay.y);
+    ctx.globalAlpha = turkeyHiddenHere ? 0.75 : 1;
+    ctx.fillStyle = PALETTE.shadow;
+    ctx.beginPath();
+    ctx.ellipse(0, 30, 38, 9, 0, 0, 6.29);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.crate;
+    rounded(ctx, -34, -26, 68, 56, 6);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.crateDark;
+    ctx.lineWidth = 4;
+    rounded(ctx, -34, -26, 68, 56, 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-34, -26);
+    ctx.lineTo(34, 30);
+    ctx.moveTo(34, -26);
+    ctx.lineTo(-34, 30);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShadow(x, y, rx) {
+    ctx.save();
+    ctx.fillStyle = PALETTE.shadow;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, rx * 0.32, 0, 0, 6.29);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawGate(state) {
@@ -123,15 +318,33 @@ export function createRenderer(canvas) {
 
   function drawOven(state, oven) {
     const flicker = 0.75 + Math.sin(state.time * 11 + oven.x) * 0.25;
+    const venting = oven.ventPhase === 'vent';
+    const warning = oven.ventPhase === 'warn';
     ctx.save();
     ctx.translate(oven.x, oven.y);
-    ctx.strokeStyle = 'rgba(229,83,75,0.55)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 7]);
-    ctx.beginPath();
-    ctx.arc(0, 0, OVEN.heatRadius, 0, 6.29);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawShadow(0, 40, 46);
+    // The heat ring: dashed at rest, pulsing wider while the vent warns, and a
+    // solid wide ring for the burst itself, so the danger always reads first.
+    if (venting) {
+      ctx.strokeStyle = 'rgba(255,110,60,0.85)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, OVEN.ventRadius, 0, 6.29);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,140,66,0.10)';
+      ctx.beginPath();
+      ctx.arc(0, 0, OVEN.ventRadius, 0, 6.29);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = warning ? 'rgba(255,170,60,0.9)' : 'rgba(229,83,75,0.55)';
+      ctx.lineWidth = warning ? 4 : 3;
+      ctx.setLineDash([8, 7]);
+      ctx.beginPath();
+      ctx.arc(0, 0, warning ? OVEN.heatRadius + Math.sin(state.time * 14) * 5 : OVEN.heatRadius, 0, 6.29);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (warning || venting) text(ctx, venting ? 'VENT!' : '…', 0, -66, 15, venting ? PALETTE.danger : PALETTE.flameHot);
     ctx.fillStyle = PALETTE.ovenBody;
     rounded(ctx, -40, -38, 80, 76, 10);
     ctx.fill();
@@ -220,10 +433,19 @@ export function createRenderer(canvas) {
   }
 
   function drawKnife(knife) {
+    // A pale motion trail behind the spinning carving knife.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(240,246,255,0.55)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(knife.x - knife.vx * 0.09, knife.y - knife.vy * 0.09);
+    ctx.lineTo(knife.x, knife.y);
+    ctx.stroke();
+    ctx.restore();
     ctx.save();
     ctx.translate(knife.x, knife.y);
     ctx.rotate(knife.spin);
-    ctx.scale(1.5, 1.5);
+    ctx.scale(2.2, 2.2);
     ctx.fillStyle = PALETTE.knifeBlade;
     ctx.beginPath();
     ctx.moveTo(0, -20);
@@ -231,6 +453,9 @@ export function createRenderer(canvas) {
     ctx.lineTo(-6, 2);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#8d99a6';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
     ctx.fillStyle = PALETTE.knifeHandle;
     ctx.fillRect(-3, 2, 6, 13);
     ctx.restore();
@@ -238,12 +463,26 @@ export function createRenderer(canvas) {
 
   function drawTurkey(state) {
     const t = state.turkey;
+    drawShadow(t.x, t.y + 26, 34);
+    if (t.dashT > 0) {
+      // Speed lines trailing the dash so the dodge reads in a still frame.
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,247,234,0.75)';
+      ctx.lineWidth = 4;
+      for (const off of [-14, 0, 14]) {
+        ctx.beginPath();
+        ctx.moveTo(t.x - t.dashX * 34 - t.dashY * off, t.y - t.dashY * 34 + t.dashX * off);
+        ctx.lineTo(t.x - t.dashX * 78 - t.dashY * off, t.y - t.dashY * 78 + t.dashX * off);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(t.x, t.y);
     if (t.invuln > 0 && Math.floor(state.time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
     const bob = t.moving ? Math.sin(t.runPhase) * 2.5 : 0;
     ctx.translate(0, bob);
-    ctx.scale(1.35, 1.35);
+    ctx.scale(1.7, 1.7);
     ctx.rotate(t.face);
     // Tail fan.
     const tailColors = [PALETTE.tailC, PALETTE.tailA, PALETTE.tailB, PALETTE.tailA, PALETTE.tailC];
@@ -264,14 +503,22 @@ export function createRenderer(canvas) {
     ctx.moveTo(6, 8);
     ctx.lineTo(6 - step, 17);
     ctx.stroke();
-    // Body and head.
+    // Body and head, outlined so the turkey reads at screenshot size.
     ctx.fillStyle = PALETTE.turkeyBody;
     ctx.beginPath();
     ctx.ellipse(0, 0, 24, 18, 0, 0, 6.29);
     ctx.fill();
+    ctx.strokeStyle = PALETTE.outline;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
     ctx.fillStyle = PALETTE.turkeyBelly;
     ctx.beginPath();
     ctx.ellipse(5, 4, 14, 10, 0, 0, 6.29);
+    ctx.fill();
+    // A flapping wing while running.
+    ctx.fillStyle = PALETTE.tailC;
+    ctx.beginPath();
+    ctx.ellipse(-4, 2 + (t.moving ? Math.sin(t.runPhase * 1.4) * 3 : 0), 12, 6, -0.5, 0, 6.29);
     ctx.fill();
     ctx.fillStyle = PALETTE.head;
     ctx.beginPath();
@@ -305,12 +552,14 @@ export function createRenderer(canvas) {
 
   function drawFarmer(state) {
     const f = state.farmer;
+    drawShadow(f.x, f.y + 30, 36);
     ctx.save();
     ctx.translate(f.x, f.y);
     const bob = Math.sin(f.runPhase) * 2;
     ctx.translate(0, bob);
-    ctx.scale(1.3, 1.3);
-    ctx.rotate(f.face);
+    // Upright with a horizontal flip toward his run direction: a person with a
+    // hat and a net reads at a glance, a rotated oval does not.
+    ctx.scale(Math.cos(f.face) < 0 ? -1.75 : 1.75, 1.75);
     // Legs and body.
     ctx.strokeStyle = PALETTE.farmerPants;
     ctx.lineWidth = 7;
@@ -325,36 +574,74 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.ellipse(0, 0, 20, 16, 0, 0, 6.29);
     ctx.fill();
+    ctx.strokeStyle = PALETTE.outline;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
     ctx.fillStyle = PALETTE.farmerPants;
     ctx.fillRect(-13, 4, 26, 10);
-    // Head and hat.
+    // Head, hat and a determined face.
     ctx.fillStyle = PALETTE.farmerSkin;
     ctx.beginPath();
     ctx.arc(14, -8, 10, 0, 6.29);
     ctx.fill();
+    ctx.strokeStyle = PALETTE.outline;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = '#22252b';
+    ctx.beginPath();
+    ctx.arc(19, -10, 1.8, 0, 6.29);
+    ctx.fill();
+    ctx.strokeStyle = '#5d3a1a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(15, -3);
+    ctx.lineTo(23, -3);
+    ctx.stroke();
     ctx.fillStyle = PALETTE.farmerHat;
     ctx.beginPath();
     ctx.ellipse(14, -13, 15, 5, 0, 0, 6.29);
     ctx.fill();
     ctx.fillRect(6, -22, 16, 9);
-    // Net out front.
+    // Net out front, big enough to read as a net at a glance.
     ctx.strokeStyle = '#8a5a30';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(12, 4);
-    ctx.lineTo(34, 10);
+    ctx.lineTo(36, 10);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,247,234,0.9)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,247,234,0.95)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(46, 12, 15, 0, 6.29);
+    ctx.arc(50, 12, 17, 0, 6.29);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(34, 4);
-    ctx.lineTo(58, 20);
-    ctx.moveTo(58, 4);
-    ctx.lineTo(34, 20);
+    ctx.moveTo(36, 2);
+    ctx.lineTo(64, 22);
+    ctx.moveTo(64, 2);
+    ctx.lineTo(36, 22);
+    ctx.moveTo(50, -5);
+    ctx.lineTo(50, 29);
     ctx.stroke();
+    // During the windup the carving knife is raised and glinting.
+    if (f.windup) {
+      ctx.save();
+      ctx.translate(6, -16);
+      ctx.rotate(-0.7 + Math.sin(state.time * 30) * 0.08);
+      ctx.fillStyle = PALETTE.knifeBlade;
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(5, 2);
+      ctx.lineTo(-5, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = PALETTE.knifeHandle;
+      ctx.fillRect(-2.5, 2, 5, 11);
+      ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(2, -30, 2.6, 0, 6.29);
+      ctx.fill();
+    }
     ctx.restore();
     if (f.stunT > 0) text(ctx, '★ ★', f.x, f.y - 44, 20, PALETTE.gold);
     else if (f.sees) text(ctx, '!', f.x, f.y - 46, 30, PALETTE.danger);
@@ -373,6 +660,11 @@ export function createRenderer(canvas) {
         ctx.beginPath();
         ctx.ellipse(0, 0, 8, 4, 0, 0, 6.29);
         ctx.fill();
+      } else if (p.kind === 'steam') {
+        ctx.fillStyle = PALETTE.steam;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7 + p.t * 14, 0, 6.29);
+        ctx.fill();
       } else {
         ctx.fillStyle = PALETTE.gold;
         ctx.fillRect(-3, -3, 6, 6);
@@ -381,12 +673,56 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Rising score tags: every reward and every hit announces itself in place.
+  function drawFloaters(state) {
+    for (const fl of state.floaters) {
+      const alpha = Math.max(0, 1 - fl.t / fl.life);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const color = fl.kind === 'hurt' ? PALETTE.danger : fl.kind === 'nearmiss' ? '#ffffff' : PALETTE.gold;
+      text(ctx, fl.text, fl.x, fl.y, fl.kind === 'nearmiss' ? 22 : 20, color);
+      ctx.restore();
+    }
+  }
+
+  // A red edge glow while the farmer has eyes on the turkey; a soft green
+  // ring while hidden, so danger and safety read without reading the HUD.
+  function drawDangerVignette(state) {
+    if (state.farmer.sees) {
+      const pulse = 0.16 + Math.sin(state.time * 6) * 0.05;
+      const grad = ctx.createRadialGradient(640, 360, 330, 640, 360, 760);
+      grad.addColorStop(0, 'rgba(229,83,75,0)');
+      grad.addColorStop(1, 'rgba(229,83,75,' + pulse.toFixed(3) + ')');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+    }
+    if (state.turkey.hidden) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(127,176,105,0.8)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(state.turkey.x, state.turkey.y, 46, 0, 6.29);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawHud(state, best, muted, screen) {
     ctx.fillStyle = PALETTE.panel;
     ctx.fillRect(0, 0, 1280, FIELD.hudH);
-    text(ctx, 'SCORE ' + Math.floor(state.score), 150, 32, 26, PALETTE.text, 'center');
+    text(ctx, 'SCORE ' + Math.floor(state.score), 150, 26, 26, PALETTE.text, 'center');
+    if (state.combo.steps >= 2) {
+      text(ctx, 'COMBO x' + state.combo.steps + '  +' + (state.combo.steps - 1) * COMBO.stepBonus, 150, 52, 15, PALETTE.gold);
+    }
     const goal = STAGES[state.stageIndex].distanceGoal;
-    text(ctx, 'DISTANCE ' + Math.floor(state.stageDistance) + ' / ' + goal + ' m', 430, 32, 24, PALETTE.text);
+    text(ctx, 'DISTANCE ' + Math.floor(state.stageDistance) + ' / ' + goal + ' m', 430, 24, 24, PALETTE.text);
+    // Gate progress bar under the distance readout.
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    rounded(ctx, 330, 42, 200, 9, 5);
+    ctx.fill();
+    ctx.fillStyle = state.gate.open ? PALETTE.good : PALETTE.gold;
+    rounded(ctx, 330, 42, 200 * Math.min(1, state.stageDistance / goal), 9, 5);
+    ctx.fill();
     text(ctx, STAGES[state.stageIndex].name, 720, 32, 22, PALETTE.gold);
     // Lives as hearts.
     for (let i = 0; i < 3; i += 1) {
@@ -413,7 +749,7 @@ export function createRenderer(canvas) {
     if (state.farmer.sees) text(ctx, 'SPOTTED!', 1135, 12, 13, PALETTE.danger);
     else if (state.turkey.hidden) text(ctx, 'HIDDEN', 1135, 12, 13, PALETTE.good);
     if (muted) text(ctx, 'MUTED (M)', 60, 54, 12, PALETTE.muted);
-    if (best > 0) text(ctx, 'BEST ' + best, 150, 55, 12, PALETTE.muted);
+    if (best > 0 && state.combo.steps < 2) text(ctx, 'BEST ' + best, 150, 52, 12, PALETTE.muted);
     if (screen === SCREEN_PLAY && state.message.t > 0 && state.message.text) {
       ctx.fillStyle = 'rgba(43,30,20,0.82)';
       const w = Math.min(920, 24 + state.message.text.length * 11);
@@ -435,22 +771,24 @@ export function createRenderer(canvas) {
   }
 
   function drawTitle(state, best) {
-    ctx.fillStyle = 'rgba(43,30,20,0.55)';
+    ctx.fillStyle = 'rgba(43,30,20,0.45)';
     ctx.fillRect(0, 0, 1280, 720);
     ctx.fillStyle = PALETTE.panelLight;
-    rounded(ctx, 250, 84, 780, 552, 24);
+    rounded(ctx, 320, 84, 640, 552, 24);
     ctx.fill();
-    text(ctx, 'GOBBLE DASH', 640, 158, 68, PALETTE.ink);
-    text(ctx, 'The Great Thanksgiving Escape', 640, 208, 27, '#b23a48');
-    text(ctx, 'You are Wattle the turkey. The farmer wants you for dinner —', 640, 256, 21, PALETTE.ink, 'center', '600');
-    text(ctx, 'outrun his net, dodge the carving knives, mind the ovens!', 640, 284, 21, PALETTE.ink, 'center', '600');
-    text(ctx, 'Run the distance, then take the escape gate. Hide in hay.', 640, 316, 20, PALETTE.ink, 'center', '600');
-    text(ctx, 'Move: WASD / arrows / hold mouse    Sprint: Shift', 640, 372, 21, PALETTE.ink, 'center', '600');
-    text(ctx, 'Dash: Space / click    Pause: P    Restart: R    Mute: M', 640, 402, 21, PALETTE.ink, 'center', '600');
-    text(ctx, 'Corn = +25 score and stamina · Near-miss dash = +15', 640, 442, 19, '#6b4a2a', 'center', '600');
-    if (best > 0) text(ctx, 'Best score: ' + best, 640, 486, 20, '#6b4a2a');
+    text(ctx, 'GOBBLE DASH', 640, 154, 62, PALETTE.ink);
+    text(ctx, 'The Great Thanksgiving Escape', 640, 202, 26, '#b23a48');
+    text(ctx, 'You are Wattle the turkey. The farmer wants', 640, 248, 20, PALETTE.ink, 'center', '600');
+    text(ctx, 'you for dinner — outrun his net, dodge the', 640, 276, 20, PALETTE.ink, 'center', '600');
+    text(ctx, 'carving knives, mind the venting ovens!', 640, 304, 20, PALETTE.ink, 'center', '600');
+    text(ctx, 'Run the distance, then take the escape gate.', 640, 336, 19, PALETTE.ink, 'center', '600');
+    text(ctx, 'Move: WASD / arrows / mouse   Sprint: Shift', 640, 384, 19, PALETTE.ink, 'center', '600');
+    text(ctx, 'Dash: Space / click   Pause: P   Restart: R', 640, 412, 19, PALETTE.ink, 'center', '600');
+    text(ctx, 'Corn + combo pays more · Near-miss dash +15', 640, 448, 18, '#6b4a2a', 'center', '600');
+    text(ctx, 'Watch the knife windup and the oven steam!', 640, 474, 18, '#6b4a2a', 'center', '600');
+    if (best > 0) text(ctx, 'Best score: ' + best, 640, 502, 19, '#6b4a2a');
     drawButton(START_BUTTON, '▶  START ESCAPE');
-    text(ctx, '3 stages: Farmyard → Barnyard Dusk → The Kitchen', 640, 622, 17, '#6b4a2a', 'center', '600');
+    text(ctx, 'Farmyard → Barnyard Dusk → The Kitchen', 640, 622, 16, '#6b4a2a', 'center', '600');
   }
 
   function drawEnd(state, best) {
@@ -471,10 +809,11 @@ export function createRenderer(canvas) {
       'center',
       '600',
     );
-    text(ctx, 'Score: ' + Math.floor(state.score), 640, 316, 32, PALETTE.ink);
-    text(ctx, 'Distance run: ' + Math.floor(state.distance) + ' m', 640, 362, 24, PALETTE.ink, 'center', '600');
-    text(ctx, 'Stage reached: ' + STAGES[state.stageIndex].name, 640, 400, 22, PALETTE.ink, 'center', '600');
-    text(ctx, 'Lives left: ' + Math.max(0, state.lives) + '    Best: ' + best, 640, 438, 22, PALETTE.ink, 'center', '600');
+    text(ctx, 'Score: ' + Math.floor(state.score), 640, 306, 32, PALETTE.ink);
+    text(ctx, 'Distance run: ' + Math.floor(state.distance) + ' m', 640, 348, 24, PALETTE.ink, 'center', '600');
+    text(ctx, 'Stage reached: ' + STAGES[state.stageIndex].name, 640, 382, 22, PALETTE.ink, 'center', '600');
+    text(ctx, 'Corn grabbed: ' + state.stats.corn + '    Knife near-misses: ' + state.stats.nearMiss, 640, 416, 21, PALETTE.ink, 'center', '600');
+    text(ctx, 'Lives left: ' + Math.max(0, state.lives) + '    Best: ' + best, 640, 450, 22, PALETTE.ink, 'center', '600');
     drawButton(RESTART_BUTTON, '↻  RUN AGAIN');
   }
 
@@ -491,6 +830,7 @@ export function createRenderer(canvas) {
   function draw(state, screen, best, muted) {
     drawGround(state);
     drawGate(state);
+    for (const pumpkin of state.pumpkins) drawPumpkin(pumpkin);
     for (const tree of state.trees) drawTree(tree);
     for (const oven of state.ovens) drawOven(state, oven);
     for (const corn of state.corns) drawCorn(state, corn);
@@ -498,10 +838,13 @@ export function createRenderer(canvas) {
     drawTurkey(state);
     for (const hay of state.hay) {
       const hidesTurkey = state.turkey.hidden && Math.hypot(hay.x - state.turkey.x, hay.y - state.turkey.y) < 52;
-      drawHay(hay, hidesTurkey);
+      if (state.stageIndex === 2) drawCrate(hay, hidesTurkey);
+      else drawHay(hay, hidesTurkey);
     }
     for (const knife of state.knives) drawKnife(knife);
     drawParticles(state);
+    drawFloaters(state);
+    if (screen === SCREEN_PLAY) drawDangerVignette(state);
     drawHud(state, best, muted, screen);
     if (screen === SCREEN_TITLE) drawTitle(state, best);
     else if (screen === SCREEN_OVER) drawEnd(state, best);

@@ -40,16 +40,23 @@ export const KNIFE = { radius: 13, life: 2.4, nearMissDist: 52, nearMissPoints: 
 
 // heatRadius reaches past the solid body (40 + turkey 24 = 64 contact), so
 // brushing an oven burns; dashing through the ring is the safe way past.
-export const OVEN = { radius: 40, heatRadius: 72 };
+// Every oven also vents on a telegraphed cycle: a short steam warning (the ring
+// pulses and puffs), then a wider burst of heat. The warning makes the wider
+// ring fair: cross it with a dash, or wait for the vent to die down.
+export const OVEN = { radius: 40, heatRadius: 72, ventRadius: 112, ventPeriod: 5.2, ventWarn: 0.9, ventTime: 0.85 };
+
+// Grabbing corn or dashing past a knife builds a combo; each step inside the
+// window pays a little more and refreshes the timer. Getting hit breaks it.
+export const COMBO = { window: 4.0, stepBonus: 5, maxSteps: 6 };
 
 export const HAY = { radius: 34, hideRadius: 52 };
 
 export const GATE = { width: 150, height: 54 };
 
 export const STAGES = [
-  { name: 'Stage 1 · Farmyard', distanceGoal: 260, ovens: 2, hay: 3, trees: 5 },
-  { name: 'Stage 2 · Barnyard Dusk', distanceGoal: 340, ovens: 3, hay: 4, trees: 4 },
-  { name: 'Stage 3 · The Kitchen', distanceGoal: 420, ovens: 4, hay: 3, trees: 0 },
+  { name: 'Stage 1 · Farmyard', distanceGoal: 260, ovens: 2, hay: 3, trees: 5, pumpkins: 6 },
+  { name: 'Stage 2 · Barnyard Dusk', distanceGoal: 340, ovens: 3, hay: 4, trees: 4, pumpkins: 4 },
+  { name: 'Stage 3 · The Kitchen', distanceGoal: 420, ovens: 4, hay: 3, trees: 0, pumpkins: 0 },
 ];
 
 export const PALETTE = {
@@ -96,6 +103,25 @@ export const PALETTE = {
   good: '#7fb069',
   danger: '#e5534b',
   gold: '#f2c94c',
+  outline: '#2e1c10',
+  barnRed: '#a83a32',
+  barnRoof: '#6e3b2a',
+  silo: '#b9c2cc',
+  pumpkin: '#e07b2a',
+  pumpkinDark: '#b85c1c',
+  stalk: '#7a9a3d',
+  dirtPath: '#c08a4e',
+  grassTuft: '#8a6a35',
+  counter: '#7a5c3e',
+  counterTop: '#a8845c',
+  fridge: '#cfd8de',
+  pot: '#8d99a6',
+  plate: '#f4ead8',
+  rug: '#b23a48',
+  crate: '#b07d42',
+  crateDark: '#8a5f2e',
+  steam: 'rgba(255,250,240,0.75)',
+  shadow: 'rgba(40,22,8,0.28)',
 };
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';

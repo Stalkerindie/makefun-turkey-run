@@ -60,6 +60,13 @@ export function createAudio() {
     nearMiss() {
       tone(1200, 0.06, 'sine', 0.05, 1600);
     },
+    vent() {
+      tone(900, 0.3, 'sawtooth', 0.025, 300);
+    },
+    combo() {
+      tone(990, 0.07, 'sine', 0.07, 1480);
+      tone(1320, 0.09, 'sine', 0.06, 1760, 0.07);
+    },
     stageClear() {
       tone(523, 0.12, 'triangle', 0.09);
       tone(659, 0.12, 'triangle', 0.09, null, 0.12);

@@ -10,6 +10,7 @@ import { createRandom } from './random.js';
 import {
   createWorld,
   EVENT_CAUGHT,
+  EVENT_COMBO,
   EVENT_DASH,
   EVENT_ESCAPED,
   EVENT_HIT,
@@ -17,6 +18,7 @@ import {
   EVENT_PICKUP,
   EVENT_SPOTTED,
   EVENT_STAGE,
+  EVENT_VENT,
 } from './world.js';
 import { ACTION_CONFIRM, ACTION_MUTE, ACTION_PAUSE, ACTION_RESTART, createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -106,6 +108,8 @@ function runGame() {
     if (events & EVENT_DASH) audio.dash();
     if (events & EVENT_SPOTTED) audio.spotted();
     if (events & EVENT_NEARMISS) audio.nearMiss();
+    if (events & EVENT_VENT) audio.vent();
+    if (events & EVENT_COMBO) audio.combo();
     if (events & EVENT_HIT) audio.hit();
     if (events & EVENT_STAGE) audio.stageClear();
   }

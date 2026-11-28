@@ -11,19 +11,24 @@ the escape gate — through the Farmyard, the Barnyard at dusk, and finally the
 Kitchen itself.
 
 A complete desktop browser game from static files: title screen, HUD with
-score, distance, lives and stamina, three stages that grow harder, and caught
-or escaped end screens with a restart. No build step and no network requests:
-every script, sound and picture is drawn or synthesized by the game's own code.
+score, distance, lives, stamina and a gate progress bar, three stages that
+grow harder, and caught or escaped end screens with a restart. No build step
+and no network requests: every script, sound and picture is drawn or
+synthesized by the game's own code.
 
 ## How to play
 
 - Move: WASD, arrow keys, or hold the mouse and Wattle runs to the pointer
 - Sprint: Shift (drains stamina) · Dash: Space or click (brief knife dodge)
 - Pause: P · Restart: R · Mute: M
-- Corn is worth +25 score and stamina; a dashing near-miss past a knife is +15
+- Corn is worth +25 score and stamina; a dashing near-miss past a knife is +15.
+  Chaining corn and near-misses builds a combo that pays a growing bonus
 - The farmer chases what he sees, searches where he last saw you, and cuts
-  corners when you hug a wall. Hay bales hide you; oven heat and knives cost
-  a life. Three lives, then dinner is served.
+  corners when you hug a wall. His knife throw is telegraphed: he raises the
+  carving knife for a beat before it flies, so a timed dash always beats it
+- Ovens vent on a cycle: steam warns first, then the heat ring bursts wider.
+  Dash through the burst or wait it out. Hay bales (crates in the kitchen)
+  hide you; oven heat and knives cost a life. Three lives, then dinner is served
 
 ## Run it
 
